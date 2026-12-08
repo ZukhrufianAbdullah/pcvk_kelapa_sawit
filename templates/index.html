@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PalmSense — Oil Palm Maturity Detection</title>
+
+  <!-- Google Fonts: Inter & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Bootstrap 5 CSS & Bootstrap Icons -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  />
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg sticky-top palm-navbar">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#beranda">
+        <span class="brand-mark">
+          <i class="bi bi-tree-fill"></i>
+        </span>
+        <span class="brand-text">PalmSense</span>
+      </a>
+      <button
+        class="navbar-toggler border-0 shadow-none"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#palmNavbar"
+        aria-controls="palmNavbar"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <i class="bi bi-list fs-3 text-dark-green"></i>
+      </button>
+      <div class="collapse navbar-collapse" id="palmNavbar">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+          <li class="nav-item">
+            <a class="nav-link active" href="#beranda">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#deteksi">Deteksi</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#evaluasi">Evaluasi Model</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#tentang">Tentang Sistem</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header id="beranda" class="hero-section">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6">
+          <div class="hero-badge mb-3">
+            <i class="bi bi-cpu me-2"></i>Smart Agriculture &bull; Computer Vision
+          </div>
+          <h1 class="hero-title mb-3">Oil Palm Maturity Detection</h1>
+          <p class="hero-description mb-4">
+            Sistem klasifikasi tingkat kematangan buah kelapa sawit berbasis Artificial Intelligence
+            menggunakan ekstraksi fitur warna RGB-HSV dan K-Nearest Neighbor untuk membantu proses
+            identifikasi kematangan buah secara lebih objektif.
+          </p>
+          <div class="d-flex flex-wrap align-items-center gap-3">
+            <a href="#deteksi" class="btn btn-palm-primary btn-lg">
+              <i class="bi bi-camera me-2"></i>Mulai Deteksi
+            </a>
+            <a href="#evaluasi" class="btn btn-palm-outline btn-lg">
+              Lihat Evaluasi Model
+            </a>
+          </div>
+          <div class="hero-classes mt-4 pt-3">
+            <span class="class-chip chip-mentah">
+              <span class="dot"></span>Mentah
+            </span>
+            <span class="class-chip chip-setengah">
+              <span class="dot"></span>Setengah Matang
+            </span>
+            <span class="class-chip chip-matang">
+              <span class="dot"></span>Matang
+            </span>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="hero-visual-card">
+            <img
+              src="{{ url_for('static', filename='images/hero-palm.jpg') }}"
+              alt="Tandan buah segar kelapa sawit"
+              class="img-fluid hero-image"
+            />
+            <div class="hero-image-caption">
+              <i class="bi bi-check-circle-fill text-primary-green me-2"></i>
+              <span>Tandan Buah Segar (TBS) Kelapa Sawit &bull; 3 Kategori Kematangan</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Image Detection & Classification Result Section -->
+  <section id="deteksi" class="section-block">
+    <div class="container">
+      <div class="section-header text-center mx-auto mb-5">
+        <span class="section-eyebrow">Deteksi Gambar</span>
+        <h2 class="section-title">Analisis Kematangan Buah Kelapa Sawit</h2>
+        <p class="section-subtitle">
+          Unggah gambar buah kelapa sawit untuk mengklasifikasikan tingkat kematangannya secara otomatis.
+        </p>
+      </div>
+
+      <div class="row g-4 align-items-stretch">
+        <!-- Upload Card -->
+        <div class="col-lg-6">
+          <div class="palm-card h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3 class="card-heading mb-0">
+                <i class="bi bi-cloud-arrow-up me-2 text-primary-green"></i>Unggah Gambar
+              </h3>
+              <span class="format-badge">JPG, JPEG, PNG, WEBP &bull; Maks 10 MB</span>
+            </div>
+
+            <!-- Dropzone -->
+            <div
+              id="dropZone"
+              class="drop-zone flex-grow-1"
+              tabindex="0"
+              role="button"
+              aria-label="Area unggah gambar kelapa sawit"
+            >
+              <input
+                type="file"
+                id="imageInput"
+                class="d-none"
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              />
+
+              <!-- Empty State -->
+              <div id="uploadPlaceholder" class="upload-placeholder text-center">
+                <div class="upload-icon-wrap mx-auto mb-3">
+                  <i class="bi bi-images"></i>
+                </div>
+                <p class="fw-semibold text-dark mb-1">
+                  Seret dan lepaskan gambar di sini
+                </p>
+                <p class="text-secondary small mb-3">
+                  atau pilih gambar buah kelapa sawit dari perangkat Anda
+                </p>
+                <button type="button" id="browseBtn" class="btn btn-palm-outline btn-sm px-3">
+                  <i class="bi bi-folder2-open me-1"></i>Pilih File Gambar
+                </button>
+              </div>
+
+              <!-- Preview State -->
+              <div id="previewContainer" class="preview-container d-none">
+                <div class="preview-img-wrapper">
+                  <img id="previewImage" src="" alt="Preview gambar yang diunggah" />
+                </div>
+                <div class="preview-meta mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                  <div class="text-truncate" style="max-width: 65%;">
+                    <div id="fileName" class="fw-semibold text-dark small text-truncate"></div>
+                    <div id="fileSize" class="text-secondary small"></div>
+                  </div>
+                  <div class="d-flex gap-2">
+                    <button type="button" id="changeBtn" class="btn btn-outline-secondary btn-sm">
+                      <i class="bi bi-arrow-repeat me-1"></i>Ganti
+                    </button>
+                    <button type="button" id="removeBtn" class="btn btn-outline-danger btn-sm">
+                      <i class="bi bi-trash me-1"></i>Hapus
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Error Alert -->
+            <div id="detectError" class="alert alert-danger mt-3 mb-0 d-none" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-2"></i>
+              <span id="detectErrorText"></span>
+            </div>
+
+            <!-- Detect Action -->
+            <div class="mt-4 d-grid">
+              <button type="button" id="detectBtn" class="btn btn-palm-primary btn-lg" disabled>
+                <span id="detectBtnText">
+                  <i class="bi bi-search me-2"></i>Deteksi Kematangan
+                </span>
+                <span id="detectSpinner" class="d-none">
+                  <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                  Menganalisis Gambar...
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classification Result Card -->
+        <div class="col-lg-6">
+          <div class="palm-card h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h3 class="card-heading mb-0">
+                <i class="bi bi-clipboard2-pulse me-2 text-primary-green"></i>Hasil Klasifikasi
+              </h3>
+              <span id="resultStatusPill" class="status-pill status-idle">Menunggu Input</span>
+            </div>
+
+            <!-- Empty Result Placeholder -->
+            <div id="resultEmpty" class="result-empty flex-grow-1 text-center">
+              <div class="empty-result-icon mx-auto mb-3">
+                <i class="bi bi-diagram-3"></i>
+              </div>
+              <h4 class="h6 fw-semibold text-dark mb-2">Belum Ada Hasil Prediksi</h4>
+              <p class="text-secondary small mb-0 mx-auto" style="max-width: 340px;">
+                Pilih gambar buah kelapa sawit di panel sebelah kiri, lalu klik
+                <strong>Deteksi Kematangan</strong> untuk melihat kategori dan probabilitas model.
+              </p>
+            </div>
+
+            <!-- Active Result Display -->
+            <div id="resultContent" class="result-content d-none flex-grow-1 flex-column justify-content-between">
+              <div>
+                <div class="result-banner" id="resultBanner">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="result-thumb-box">
+                      <img id="resultThumb" src="" alt="Gambar yang dianalisis" />
+                    </div>
+                    <div class="flex-grow-1">
+                      <div class="small text-uppercase fw-semibold opacity-75 mb-1">
+                        Tingkat Kematangan
+                      </div>
+                      <div class="d-flex align-items-center flex-wrap gap-2">
+                        <span id="resultLabel" class="result-category-text">MATANG</span>
+                        <span id="resultBadge" class="result-indicator-badge"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <p id="resultDescription" class="text-secondary small mt-3 mb-3"></p>
+
+                <!-- Confidence / Class Probabilities (shown only when supported by model) -->
+                <div id="confidenceSection" class="confidence-box d-none">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="fw-semibold small text-dark">
+                      Confidence Score (Distance-Weighted KNN)
+                    </span>
+                    <span id="confidenceValue" class="fw-bold text-primary-green"></span>
+                  </div>
+                  <div id="probabilityBars" class="d-flex flex-column gap-2 mt-2"></div>
+                </div>
+
+                <div class="tech-meta-row mt-3">
+                  <span><i class="bi bi-aspect-ratio me-1"></i>Dimensi: <strong id="metaDimensions">-</strong></span>
+                  <span><i class="bi bi-sliders me-1"></i>Fitur: <strong id="metaFeatures">-</strong></span>
+                </div>
+              </div>
+
+              <div class="mt-4 d-grid">
+                <button type="button" id="resetBtn" class="btn btn-palm-outline">
+                  <i class="bi bi-arrow-counterclockwise me-2"></i>Deteksi Ulang
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Model Evaluation Section -->
+  <section id="evaluasi" class="section-block section-tinted">
+    <div class="container">
+      <div class="section-header text-center mx-auto mb-5">
+        <span class="section-eyebrow">Evaluasi Model</span>
+        <h2 class="section-title">Performa Model pada Data Pengujian</h2>
+        <p class="section-subtitle">
+          Metrik evaluasi aktual dari dataset uji terpisah (<em>test split</em>) pada notebook
+          <code>klasifikasi_sawit_knn.ipynb</code>.
+        </p>
+      </div>
+
+      <!-- Unavailable Alert -->
+      <div id="evalUnavailable" class="alert alert-warning d-none" role="alert">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <span id="evalUnavailableText">Data evaluasi belum tersedia.</span>
+      </div>
+
+      <!-- Evaluation Content -->
+      <div id="evalContainer">
+        <!-- 4 Evaluation Metrics Cards -->
+        <div class="row g-3 g-md-4 mb-4">
+          <div class="col-6 col-lg-3">
+            <div class="metric-card">
+              <div class="metric-icon bg-light-green text-primary-green">
+                <i class="bi bi-bullseye"></i>
+              </div>
+              <div class="metric-label">Accuracy</div>
+              <div id="metricAccuracy" class="metric-value">--</div>
+              <div id="metricAccuracySub" class="metric-sub">Keseluruhan data uji</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="metric-card">
+              <div class="metric-icon bg-light-green text-primary-green">
+                <i class="bi bi-check2-square"></i>
+              </div>
+              <div class="metric-label">Precision</div>
+              <div id="metricPrecision" class="metric-value">--</div>
+              <div id="metricPrecisionSub" class="metric-sub">Macro Avg &bull; Weighted</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="metric-card">
+              <div class="metric-icon bg-light-green text-primary-green">
+                <i class="bi bi-radar"></i>
+              </div>
+              <div class="metric-label">Recall</div>
+              <div id="metricRecall" class="metric-value">--</div>
+              <div id="metricRecallSub" class="metric-sub">Macro Avg &bull; Weighted</div>
+            </div>
+          </div>
+          <div class="col-6 col-lg-3">
+            <div class="metric-card">
+              <div class="metric-icon bg-light-green text-primary-green">
+                <i class="bi bi-bar-chart-line"></i>
+              </div>
+              <div class="metric-label">F1-Score</div>
+              <div id="metricF1" class="metric-value">--</div>
+              <div id="metricF1Sub" class="metric-sub">Macro Avg &bull; Weighted</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confusion Matrix & Per-Class Chart -->
+        <div class="row g-4 mb-4">
+          <div class="col-lg-6">
+            <div class="palm-card h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="card-heading mb-0">Confusion Matrix (Test Set)</h3>
+                <span class="small text-secondary">Sumbu X: Prediksi &bull; Sumbu Y: Aktual</span>
+              </div>
+              <div id="confusionMatrixWrapper" class="cm-wrapper"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="palm-card h-100 d-flex flex-column">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="card-heading mb-0">Performa per Kelas</h3>
+                <span class="small text-secondary">Precision, Recall &amp; F1-Score</span>
+              </div>
+              <div class="chart-container flex-grow-1">
+                <canvas id="metricsChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Classification Report Table & Model Info -->
+        <div class="row g-4">
+          <div class="col-lg-7">
+            <div class="palm-card h-100">
+              <h3 class="card-heading mb-3">Classification Report</h3>
+              <div class="table-responsive">
+                <table class="table palm-table align-middle mb-0">
+                  <thead>
+                    <tr>
+                      <th>Class</th>
+                      <th class="text-end">Precision</th>
+                      <th class="text-end">Recall</th>
+                      <th class="text-end">F1-Score</th>
+                      <th class="text-end">Support</th>
+                    </tr>
+                  </thead>
+                  <tbody id="classificationReportBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="palm-card h-100">
+              <h3 class="card-heading mb-3">Informasi Pengujian &amp; Model</h3>
+              <dl id="evaluationInfoList" class="info-dl mb-0"></dl>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About System Section -->
+  <section id="tentang" class="section-block">
+    <div class="container">
+      <div class="section-header text-center mx-auto mb-5">
+        <span class="section-eyebrow">Tentang Sistem</span>
+        <h2 class="section-title">Alur Kerja &amp; Kategori Kematangan</h2>
+        <p class="section-subtitle">
+          PalmSense mengintegrasikan pipeline pengolahan citra dan klasifikasi Machine Learning
+          sesuai implementasi pada notebook <code>klasifikasi_sawit_knn.ipynb</code>.
+        </p>
+      </div>
+
+      <div class="row g-4 mb-5">
+        <div class="col-md-4">
+          <div class="palm-card h-100">
+            <div class="step-badge mb-3">01</div>
+            <h3 class="h6 fw-bold text-dark">Preprocessing &amp; Center Crop</h3>
+            <p class="text-secondary small mb-0">
+              Citra diubah ukurannya ke <code>256&times;256</code> piksel lalu dipotong pada area tengah
+              60% (<code>154&times;154</code>) dan dinormalisasi ke rentang <code>[0, 1]</code> untuk
+              meminimalkan pengaruh latar belakang.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="palm-card h-100">
+            <div class="step-badge mb-3">02</div>
+            <h3 class="h6 fw-bold text-dark">Ekstraksi Fitur RGB-HSV</h3>
+            <p class="text-secondary small mb-0">
+              Menghasilkan 79 fitur: rata-rata RGB, representasi melingkar Hue (<code>sin</code> &amp;
+              <code>cos</code>), rata-rata Saturation &amp; Value, serta histogram 3D HSV ter-normalisasi
+              (<code>8&times;3&times;3</code>).
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="palm-card h-100">
+            <div class="step-badge mb-3">03</div>
+            <h3 class="h6 fw-bold text-dark">Klasifikasi StandardScaler + KNN</h3>
+            <p class="text-secondary small mb-0">
+              Fitur distandardisasi dengan <code>StandardScaler</code> dan diklasifikasikan menggunakan
+              <code>KNeighborsClassifier</code> (<code>k = 5</code>, pembobotan jarak
+              <code>distance</code>, metrik Minkowski/Euclidean).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="category-guide guide-mentah">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="guide-dot"></span>
+              <strong class="text-dark">Mentah (Unripe)</strong>
+            </div>
+            <p class="small text-secondary mb-0">
+              Buah didominasi rona gelap/kehijauan dan belum mencapai tingkat kematangan panen optimal.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="category-guide guide-setengah">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="guide-dot"></span>
+              <strong class="text-dark">Setengah Matang (Under-ripe)</strong>
+            </div>
+            <p class="small text-secondary mb-0">
+              Fase peralihan warna menuju kemerahan/jingga; sebagian buah mulai menunjukkan perubahan pigmen.
+            </p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="category-guide guide-matang">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="guide-dot"></span>
+              <strong class="text-dark">Matang (Ripe)</strong>
+            </div>
+            <p class="small text-secondary mb-0">
+              Buah didominasi warna jingga-merah cerah yang menandakan kematangan siap panen.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="palm-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-tree-fill text-primary-green"></i>
+        <span class="fw-semibold text-dark">PalmSense</span>
+        <span class="text-secondary small">&mdash; Oil Palm Maturity Detection System</span>
+      </div>
+      <div class="text-secondary small">
+        Powered by Flask, OpenCV RGB-HSV &amp; Scikit-learn KNN
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"
+  ></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

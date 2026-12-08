@@ -1,0 +1,179 @@
+{
+  "source": "klasifikasi_sawit_knn.ipynb",
+  "dataset": {
+    "total_unique_images": 741,
+    "excluded_classes": [
+      "Over-ripe"
+    ],
+    "split_method": "Stratified 70/20/10 (random_state=42)",
+    "class_counts": {
+      "Mentah": 180,
+      "Setengah Matang": 330,
+      "Matang": 231
+    },
+    "split_counts": {
+      "train": {
+        "Mentah": 126,
+        "Setengah Matang": 231,
+        "Matang": 161
+      },
+      "val": {
+        "Mentah": 36,
+        "Setengah Matang": 66,
+        "Matang": 46
+      },
+      "test": {
+        "Mentah": 18,
+        "Setengah Matang": 33,
+        "Matang": 24
+      }
+    }
+  },
+  "model_config": {
+    "feature_extractor": "RGB-HSV Color & 3D HSV Histogram (OpenCV)",
+    "feature_set": "rata-rata+histogram",
+    "feature_dimension": 79,
+    "image_resize": [
+      256,
+      256
+    ],
+    "center_crop": "60% tengah ([51:205, 51:205], 154x154 px)",
+    "scaler": "StandardScaler",
+    "classifier": "KNeighborsClassifier",
+    "n_neighbors": 5,
+    "weights": "distance",
+    "metric": "minkowski (p=2 / Euclidean)",
+    "supports_predict_proba": true
+  },
+  "summary_metrics": {
+    "accuracy": 0.7066666666666667,
+    "precision_macro": 0.7375700280112044,
+    "recall_macro": 0.6847643097643098,
+    "f1_macro": 0.6995887135341942,
+    "precision_weighted": 0.7302100840336135,
+    "recall_weighted": 0.7066666666666667,
+    "f1_weighted": 0.7062404591104735,
+    "test_samples": 75,
+    "correct_predictions": 53,
+    "incorrect_predictions": 22
+  },
+  "confusion_matrix": {
+    "labels": [
+      "Mentah",
+      "Setengah Matang",
+      "Matang"
+    ],
+    "matrix": [
+      [
+        11,
+        7,
+        0
+      ],
+      [
+        4,
+        27,
+        2
+      ],
+      [
+        1,
+        8,
+        15
+      ]
+    ]
+  },
+  "classification_report": [
+    {
+      "class": "Mentah",
+      "precision": 0.6875,
+      "recall": 0.6111111111111112,
+      "f1_score": 0.6470588235294118,
+      "support": 18
+    },
+    {
+      "class": "Setengah Matang",
+      "precision": 0.6428571428571429,
+      "recall": 0.8181818181818182,
+      "f1_score": 0.72,
+      "support": 33
+    },
+    {
+      "class": "Matang",
+      "precision": 0.8823529411764706,
+      "recall": 0.625,
+      "f1_score": 0.7317073170731707,
+      "support": 24
+    }
+  ],
+  "averages": {
+    "macro_avg": {
+      "precision": 0.7375700280112044,
+      "recall": 0.6847643097643098,
+      "f1_score": 0.6995887135341942,
+      "support": 75
+    },
+    "weighted_avg": {
+      "precision": 0.7302100840336135,
+      "recall": 0.7066666666666667,
+      "f1_score": 0.7062404591104735,
+      "support": 75
+    }
+  },
+  "validation_top_configs": [
+    {
+      "fitur": "rata-rata+histogram",
+      "k": 5,
+      "bobot": "distance",
+      "akurasi_val": 0.7837837837837838,
+      "f1_val": 0.7791461526015301
+    },
+    {
+      "fitur": "rata-rata+histogram",
+      "k": 5,
+      "bobot": "uniform",
+      "akurasi_val": 0.7702702702702703,
+      "f1_val": 0.7686011904761904
+    },
+    {
+      "fitur": "rata-rata+histogram",
+      "k": 3,
+      "bobot": "distance",
+      "akurasi_val": 0.7702702702702703,
+      "f1_val": 0.7610496830311071
+    },
+    {
+      "fitur": "rata-rata+histogram",
+      "k": 3,
+      "bobot": "uniform",
+      "akurasi_val": 0.7635135135135135,
+      "f1_val": 0.7547719760534406
+    },
+    {
+      "fitur": "rata-rata+histogram",
+      "k": 7,
+      "bobot": "distance",
+      "akurasi_val": 0.7432432432432432,
+      "f1_val": 0.7391726407261263
+    },
+    {
+      "fitur": "rata-rata+histogram",
+      "k": 7,
+      "bobot": "uniform",
+      "akurasi_val": 0.7297297297297297,
+      "f1_val": 0.7285001685203909
+    },
+    {
+      "fitur": "rata-rata+histogram",
+      "k": 9,
+      "bobot": "distance",
+      "akurasi_val": 0.722972972972973,
+      "f1_val": 0.7187169741355336
+    },
+    {
+      "fitur": "rata-rata+histogram",
+      "k": 11,
+      "bobot": "distance",
+      "akurasi_val": 0.7094594594594594,
+      "f1_val": 0.7044270983728625
+    }
+  ]
+}
